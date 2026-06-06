@@ -460,73 +460,52 @@ class BlockGameRenderer:
         self.agent_thinking = is_thinking
 
     def process_human_events(self):
-        """Process human input events and return actions if taken.
+    
+     action_taken = None
 
-        Returns:
-            "RESET" if reset requested
-            (shape_idx, row, col) if action taken
-            None if no action taken
-        """
-        action_taken = None
+     for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            return "QUIT"
 
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                return "QUIT"  # tell the caller we want to quit
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                self.game_state.game_over = True
+                print("Game ended by player.")
+                return "RESET"
 
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    # End the game when ESC is pressed
-                    self.game_state.game_over = True
-                    print("Game ended by player.")
-                    return "RESET"  # Indicate reset action
+            if event.key == pygame.K_F3:
+                self.debug_mode = not self.debug_mode
+                print(f"Debug mode: {'enabled' if self.debug_mode else 'disabled'}")
 
-                # Toggle debug mode
-                if event.key == pygame.K_F3:
-                    self.debug_mode = not self.debug_mode
-                    print(f"Debug mode: {'enabled' if self.debug_mode else 'disabled'}")
+            if event.key == pygame.K_SPACE and self.game_state.game_over:
+                self.transition_in = True
+                self.fade_alpha = 255
+                self.game_over_alpha = 0
+                return "RESET"
 
-                # Restart on space if game over
-                if event.key == pygame.K_SPACE and self.game_state.game_over:
-                    self.transition_in = True
-                    self.fade_alpha = 255
-                    self.game_over_alpha = 0
-                    return "RESET"
+            # Select shapes using keyboard
+            if (
+                event.key in [pygame.K_e, pygame.K_r, pygame.K_t]
+                and not self.game_state.game_over
+            ):
+                mapping = {pygame.K_e: 0, pygame.K_r: 1, pygame.K_t: 2}
+                shape_idx = mapping[event.key]
 
-                # Select shapes using E, R, T keys
-                if (
-                    event.key in [pygame.K_e, pygame.K_r, pygame.K_t]
-                    and not self.game_state.game_over
-                ):
-                    mapping = {pygame.K_e: 0, pygame.K_r: 1, pygame.K_t: 2}
-                    shape_idx = mapping[event.key]
+                if shape_idx == self.chosen_shape:
+                    self.chosen_shape = -1
+                else:
+                    if (
+                        shape_idx < len(self.game_state.current_shapes)
+                        and self.game_state.current_shapes[shape_idx]
+                        and hasattr(
+                            self.game_state.current_shapes[shape_idx], "form"
+                        )
+                    ):
+                        self.chosen_shape = shape_idx
 
-                    # Toggle selection
-                    if shape_idx == self.chosen_shape:
-                        self.chosen_shape = -1
-                    else:
-                        # Check if shape is valid
-                        if (
-                            shape_idx < len(self.game_state.current_shapes)
-                            and self.game_state.current_shapes[shape_idx]
-                            and hasattr(
-                                self.game_state.current_shapes[shape_idx], "form"
-                            )
-                        ):
-                            self.chosen_shape = shape_idx
-
-                # Space to place shape (alternative to mouse click)
-                if (
-                    event.key == pygame.K_SPACE
-                    and self.chosen_shape != -1
-                    and not self.game_state.game_over
-                ):
-                    if self.current_placement is not None:
-                        row, col = self.current_placement
-                        action_taken = (self.chosen_shape, row, col)
-
-            # Handle mouse click for placement
-            elif (
-                event.type == pygame.MOUSEBUTTONDOWN
+            # Place shape using SPACE
+            if (
+                event.key == pygame.K_SPACE
                 and self.chosen_shape != -1
                 and not self.game_state.game_over
             ):
@@ -534,8 +513,49 @@ class BlockGameRenderer:
                     row, col = self.current_placement
                     action_taken = (self.chosen_shape, row, col)
 
-        return action_taken
+        # MOUSE LOGIC (selection + placement)
+        elif (
+            event.type == pygame.MOUSEBUTTONDOWN
+            and not self.game_state.game_over
+        ):
+            mouse_x, mouse_y = pygame.mouse.get_pos()
+            dims = self.calculate_grid_dimensions()
 
+            # --- Detect click on shape panel ---
+            square = dims["grid_pos_x"] / 11.5
+            cx = dims["grid_pos_x"] * 1.5 + dims["grid_side"] + 4
+            my = self.main_screen.get_size()[1] // 4
+            centers = [my, my * 2, my * 3]
+
+            clicked_shape = None
+            for idx in range(3):
+                if (
+                    abs(mouse_x - cx) < square * 3
+                    and abs(mouse_y - centers[idx]) < square * 3
+                ):
+                    clicked_shape = idx
+                    break
+
+            if clicked_shape is not None:
+                # Toggle selection
+                if clicked_shape == self.chosen_shape:
+                    self.chosen_shape = -1
+                else:
+                    if (
+                        clicked_shape < len(self.game_state.current_shapes)
+                        and self.game_state.current_shapes[clicked_shape]
+                        and hasattr(
+                            self.game_state.current_shapes[clicked_shape], "form"
+                        )
+                    ):
+                        self.chosen_shape = clicked_shape
+
+            # --- Place shape on grid ---
+            elif self.chosen_shape != -1 and self.current_placement is not None:
+                row, col = self.current_placement
+                action_taken = (self.chosen_shape, row, col)
+
+     return action_taken
     def get_rgb_array(self):
         return np.transpose(
             np.array(pygame.surfarray.pixels3d(self.main_screen)), axes=(1, 0, 2)

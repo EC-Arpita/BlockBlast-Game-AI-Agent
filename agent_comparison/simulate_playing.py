@@ -118,7 +118,7 @@ def main():
     logging.info(f"Logs will be saved to {log_path}")
 
     # Create environment
-    env = BlockGameEnv(render_mode=None)
+    env = BlockGameEnv(render_mode="human")
 
     # Load agents
     agents = {"Random": "random"}
