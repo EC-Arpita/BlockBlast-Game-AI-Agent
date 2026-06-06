@@ -17,7 +17,6 @@ This repository implements several RL agents—including a random baseline, Deep
 - [Features](#-features)
 - [Project Structure](#-project-structure)
 - [Requirements](#-requirements)
-- [Installation](#-installation)
 - [Usage](#-usage)
 
   - [Human Play](#human-play)
@@ -28,10 +27,6 @@ This repository implements several RL agents—including a random baseline, Deep
 - [Algorithms](#-algorithms)
 - [Contributing](#-contributing)
 - [Results & Analysis](#-results--analysis)
-- [Future Work](#-future-work)
-- [Credits](#-credits)
-- [License](#-license)
-
 ---
 
 ## 🚀 Features
@@ -84,29 +79,6 @@ BlockBlast-Game-AI-Agent/
 
 ---
 
-## 🔧 Installation
-
-1. **Clone the repo**
-
-   ```bash
-   git clone https://github.com/RisticDjordje/BlockBlast-Game-AI-Agent.git
-   cd BlockBlast-Game-AI-Agent
-   ```
-
-2. **Create & activate a virtual environment**
-
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate    # macOS/Linux
-   venv\Scriptsctivate       # Windows
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
 
 ## 💻 Usage
 
