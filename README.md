@@ -246,23 +246,4 @@ We appreciate every contribution—big or small. Thank you for helping make Bloc
 - **DQN and PPO**: both struggle with the large action space of the game and I have not been able to get the agents to learn not to place pieces in invalid positions.
 - I have solved this by introducing action masking. Masked PPO avoids invalid moves and gains higher average rewards compared to an agent that plays randomly among the valid moves.
 
----
 
-## 🔭 Future Work
-
-- Action‐masking for DQN
-- Hyperparameter sweeps & longer training
-- Deploy a [public “BlockBlast Solver”](https://github.com/RisticDjordje/BlockBlast-Solver-Website) website with a MLOps pipeline
-
----
-
-## 🙏 Credits
-
-- **Game Assets**: [Kefrov’s Blast](https://github.com/Kefrov/Blast/)  
-  Everything else, including game logic, agent training, and analysis, is original work.
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
